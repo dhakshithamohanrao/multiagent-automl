@@ -91,3 +91,22 @@ def test_fairness_flags_gap_and_is_silent_without_column():
     assert group_recall_gap(X, yt, yp, "g")[0] is True
     assert group_recall_gap(X, yt, np.ones(100, dtype=int), "g")[0] is False
     assert group_recall_gap(X, yt, yp, None)[0] is False
+
+# ---------- Experiment C: ablation switch ----------
+import pytest as _pytest
+
+from src.agents.lead import validate_decision
+from src.graph.workflow import build_graph
+
+
+def test_blocked_action_is_rejected_by_the_lead():
+    state = {"features": ["a", "b"], "blocked_actions": ["add_features"]}
+    with _pytest.raises(ValueError):
+        validate_decision({"action": "add_features", "reason": "x"}, state)
+    assert validate_decision({"action": "tune_more", "reason": "x"}, state)["action"] == "tune_more"
+
+
+def test_unknown_agent_cannot_be_disabled():
+    with _pytest.raises(ValueError):
+        build_graph(use_critic=True, disabled_agents=("critic_typo",))
+    build_graph(use_critic=True, disabled_agents=("feature_engineer",))   # builds fine

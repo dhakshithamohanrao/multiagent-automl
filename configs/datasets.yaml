@@ -9,4 +9,23 @@ dev:
     name: blood-transfusion
     target: Class
 
-final: []
+final:                      # step 8.1: 15 OpenML binary tasks, 583-11,055 rows, never used for tuning
+  - {openml_id: 3,     name: kr-vs-kp,           target: class}     # categorical
+  - {openml_id: 29,    name: credit-approval,    target: class}     # mixed, missing values
+  - {openml_id: 44,    name: spambase,           target: class}     # numeric
+  - {openml_id: 50,    name: tic-tac-toe,        target: Class}     # categorical
+  - {openml_id: 1049,  name: pc4,                target: c}         # numeric, 12% positive
+  - {openml_id: 1067,  name: kc1,                target: defects}   # numeric, 15% positive
+  - {openml_id: 1068,  name: pc1,                target: defects}   # numeric, 7% positive
+  - {openml_id: 1480,  name: ilpd,               target: Class}     # mixed
+  - {openml_id: 1487,  name: ozone-level-8hr,    target: Class}     # numeric, 6% positive
+  - {openml_id: 1489,  name: phoneme,            target: Class}     # numeric
+  - {openml_id: 1494,  name: qsar-biodeg,        target: Class}     # numeric
+  - {openml_id: 1504,  name: steel-plates-fault, target: Class}     # numeric
+  - {openml_id: 4534,  name: PhishingWebsites,   target: Result}    # categorical, 11k rows
+  - {openml_id: 40701, name: churn,              target: class}     # mixed, 14% positive
+  - {openml_id: 40983, name: wilt,               target: class}     # numeric, 5% positive
+
+# Experiment B (planted flaws) uses all 15 final datasets (the blueprint's design).
+# To run it on fewer, list them here, for example: flaw_datasets: [ilpd, kc1]
+flaw_datasets: []

@@ -35,13 +35,13 @@ def get_models(seed: int) -> dict:
         "logistic_regression": LogisticRegression(max_iter=1000,
                                                   random_state=seed),
         "random_forest": RandomForestClassifier(n_estimators=300,
-                                                random_state=seed, n_jobs=-1),
+                                                random_state=seed, n_jobs=1),
         "xgboost": XGBClassifier(n_estimators=300, learning_rate=0.05,
                                  max_depth=4, random_state=seed,
-                                 eval_metric="logloss"),
+                                 eval_metric="logloss", n_jobs=1),
         "lightgbm": LGBMClassifier(n_estimators=300, learning_rate=0.05,
                                    num_leaves=15, random_state=seed,
-                                   verbose=-1),
+                                   verbose=-1, n_jobs=1),
     }
 
 

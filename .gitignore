@@ -7,3 +7,6 @@ data/planted_flaws/
 results/raw/
 *.pkl
 *.joblibrun.log
+.venv-ag/
+# final splits and planted-flaw copies are rebuilt from the seed (dev splits stay tracked)
+data/processed/*

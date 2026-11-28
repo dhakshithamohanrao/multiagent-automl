@@ -20,5 +20,7 @@ Requirements:
 - Use the validation data to choose your model. Do not use the test features for training.
 - Predict the probability of class 1 for every row of the test features, in the same row order.
 - Write the predictions to {output_path} as a CSV with exactly one column named "prediction".
+- With the same final model, also predict the probability of class 1 for every row of the
+  validation data (same row order) and write them to {val_output_path} in the same format.
 - Print the validation score at the end.
 - Output ONLY the Python code, with no explanation and no markdown fences.

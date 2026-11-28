@@ -42,6 +42,8 @@ def build_summary(state: dict, max_decisions: int) -> dict:
                                for d in state.get("decisions", [])],
         "decisions_left": max_decisions - state.get("loop_count", 0),
     }
+    if state.get("blocked_actions"):       # only in the ablation runs, so normal prompts are unchanged
+        summary["unavailable_actions"] = list(state["blocked_actions"])
     if state.get("critic_flags"):          # only present in system 5, so system 4 prompts are unchanged
         summary["critic_flags"] = [{"check": f["check"], "severity": f["severity"],
                                     "details": f["details"]} for f in state["critic_flags"]]
@@ -61,6 +63,8 @@ def validate_decision(d, state: dict) -> dict:
     action = d.get("action")
     if action not in ACTIONS:
         raise ValueError(f"unknown action {action!r}")
+    if action in state.get("blocked_actions", []):
+        raise ValueError(f"action {action!r} is unavailable in this run")
     reason = str(d.get("reason", "")).strip() or "no reason given"
 
     columns = d.get("columns") or []

@@ -59,6 +59,12 @@ def make_splits(df: pd.DataFrame, name: str, seed: int,
         paths[part] = str(path)
     return paths
 
+def splits_exist(name: str, seed: int) -> bool:
+    """True when all three split files are on disk (checks the files, never reads them)."""
+    return all((PROCESSED_DIR / f"{name}_seed{seed}_{part}.csv").exists()
+               for part in ("train", "val", "test"))
+
+
 def load_split(name: str, seed: int, part: str) -> pd.DataFrame:
     """Load the train or validation file. The test file is never loaded here."""
     if part not in ("train", "val"):

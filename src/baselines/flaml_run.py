@@ -11,6 +11,9 @@ with open(ROOT / "configs" / "experiment.yaml") as f:
 TIME_BUDGET_S = _CFG.get("time_budget_s", 30)
 
 
+FLAML_THREADS = 4   # the benchmark runs at most 3 FLAML runs at once, each with 4 threads
+
+
 def run_flaml(name: str, seed: int) -> dict:
     """Run FLAML on one dataset and seed. A crash is recorded, not hidden."""
     tracker = CostTracker()
@@ -25,7 +28,7 @@ def run_flaml(name: str, seed: int) -> dict:
         automl = AutoML()
         automl.fit(X_train=X_train, y_train=y_train, task="classification",
                    metric="roc_auc", time_budget=TIME_BUDGET_S,
-                   seed=seed, verbose=0)
+                   seed=seed, verbose=0, n_jobs=FLAML_THREADS)
 
         val_auc = compute_metrics(
             y_val, automl.predict_proba(X_val)[:, 1])["roc_auc"]

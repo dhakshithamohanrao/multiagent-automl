@@ -40,3 +40,18 @@ If a real bug forces a change, write it here and rerun everything (step 8.9).
 - Observation: the lead often spends a decision on a second tune_more with a vague reason ("decisions are still available"). This is why runs take 3-6 minutes. Left as is: it is the system being studied.
 - Explainer prompt: added a rule not to write the JSON field names (the LLM wrote "share_percent" in its text).
 - End-to-end check on the PC: credit-g seed 0 test ROC-AUC 0.7664 vs 0.7662 on the laptop.
+
+## Phase 8: final datasets, planted flaws, experiments
+- 8.1: 15 final OpenML datasets (583-11,055 rows; numeric, categorical and mixed; 5 imbalanced), never used for tuning. Listed in configs/datasets.yaml.
+- 8.2: five flaws in src/evaluation/flaw_injection.py: leak (column = target + noise in train/val, uninformative in test), id (unique ID that follows the target), duplicates (30% of val rows copied from train), imbalance (positives cut to 3% in every split), time (date column; random train/val split, test in the future, positive rate drifts). All reproducible from the seed; written as dataset "<name>__<flaw>".
+- 8.3: flaw_caught = flagged or removed; for leak/id also "avoided" when the test ROC-AUC is within 0.02 of the same system's clean run; imbalance also counts class weights or test rare-class recall >= 0.30. Scored at export time (results/tables/flaws.csv).
+- Experiment B runs on all 15 final datasets (the blueprint design).
+- Compute change before the final runs (no system logic changed): models use n_jobs 1 instead of all threads. Measured: on these small datasets one thread is 2-7x faster for XGBoost/LightGBM with identical predictions; random forest differs only by float rounding. 12 runs in parallel; FLAML (and AutoGluon) get a fixed share: max 3 at once, 4 threads each.
+- Training cache: system 5 reuses system 4's trained models when a training step is identical (same data, features, settings, seed). Results are identical; the reused seconds are added back to time_s, so reported times are the real cost.
+- The first stage-1 attempt (3 workers, all threads) was stopped and its rows removed (backup: results/raw/results.before_phase8_restart.jsonl), so every final run uses the same settings.
+- LLM client: 5 attempts with 15-120 s waits (12 runs share one key); a run where an LLM call still fails is marked llm_failed and retried, and the runner stops after 3 such runs in a row.
+- Single LLM (system 3) now also writes validation predictions, so its val_score and score_drop exist. Only the baseline's prompt changed, not the frozen agent system. Its stage-1 runs were redone.
+- AutoGluon (system 1): separate environment .venv-ag (autogluon.tabular 1.6.3, Python 3.12), medium_quality preset, same 120 s budget and 4 threads as FLAML, called through src/baselines/autogluon_worker.py.
+- Experiment C: one new variant, agents_no_features (system 5 without add_features). "No critic" is system 4; "no explainer" cannot change any score (it runs after test scoring), so it is not run.
+- Finding: the critic's leakage check is a depth-3 tree on one column, flagged at CV AUC >= 0.97. On credit-approval seed 0 the planted leak scored 0.967 and was missed; other seeds scored 0.972-0.986 and were caught. The threshold stays frozen; this is a real miss.
+- Note: run.log shows the critic flags of the FINAL pass. A flaw the critic removed earlier shows as "critic dropped [...]", not as a final flag.

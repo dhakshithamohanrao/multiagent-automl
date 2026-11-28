@@ -4,16 +4,42 @@ Reads train_path, features, target, seed (and balance). Writes only `models` and
 Tuning uses cross-validation inside the training data, so the validation split stays clean
 for the evaluator and the locked test set is never touched.
 """
+import hashlib
+import json
 import logging
+import os
+import pickle
+import time
 
 import pandas as pd
 
 from src.agents.feature_engineer import select_xy
 from src.graph.state import State
 from src.tools.ml_tools import train_model, tune_model
-from src.utils.helpers import load_config
+from src.utils.helpers import PROJECT_ROOT, load_config
 
 log = logging.getLogger(__name__)
+
+# Training cache. Systems 4 and 5 are identical until the critic acts, so their training steps
+# are often exactly the same (same data, features, settings and seed; training is deterministic).
+# System 5 then reuses system 4's trained models instead of training them again. The seconds the
+# original training took are counted in REUSED_SECONDS, and the runner adds them to time_s, so
+# the reported time stays the real cost of a run.
+CACHE_DIR = PROJECT_ROOT / "results" / "raw" / "train_cache"
+USE_CACHE = os.getenv("TRAIN_CACHE", "1") == "1"
+REUSED_SECONDS = [0.0]
+
+
+def _cache_key(df: pd.DataFrame, state: dict, names: list, n_trials: int, timeout_s) -> str:
+    models_cfg = (PROJECT_ROOT / "configs" / "models.yaml").read_bytes()
+    parts = [pd.util.hash_pandas_object(df, index=True).values.tobytes(), models_cfg,
+             json.dumps([state["features"], state.get("extra_features"), state["target"],
+                         bool(state.get("balance", False)), int(n_trials), timeout_s,
+                         int(state.get("seed", 0)), list(names)], default=str).encode()]
+    h = hashlib.sha256()
+    for part in parts:
+        h.update(part)
+    return h.hexdigest()[:32]
 
 
 def run_trainer(state: State, models: list | None = None, n_trials: int | None = None) -> State:
@@ -29,6 +55,19 @@ def run_trainer(state: State, models: list | None = None, n_trials: int | None =
 
     df = pd.read_csv(state["train_path"])
     X, y = select_xy(df, state["features"], state["target"], state.get("extra_features"))
+
+    cache_file = None
+    if USE_CACHE and timeout_s is None:              # only reproducible (trial-count) training is cached
+        cache_file = CACHE_DIR / f"{_cache_key(df, state, names, n_trials, timeout_s)}.pkl"
+        if cache_file.exists():
+            try:
+                with open(cache_file, "rb") as f:
+                    hit = pickle.load(f)
+                REUSED_SECONDS[0] += hit["seconds"]
+                return {**state, "models": hit["models"], "tuned_params": hit["tuned"]}
+            except Exception as e:                   # a broken cache file is just ignored
+                log.warning("Training cache unreadable (%s); training again.", e)
+    t0 = time.perf_counter()
 
     trained, tuned = {}, {}
     for name in names:
@@ -47,6 +86,13 @@ def run_trainer(state: State, models: list | None = None, n_trials: int | None =
 
     if not trained:
         raise RuntimeError("The trainer could not train any model.")
+    if cache_file is not None:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = cache_file.with_suffix(f".{os.getpid()}.tmp")
+        with open(tmp, "wb") as f:
+            pickle.dump({"models": trained, "tuned": tuned,
+                         "seconds": round(time.perf_counter() - t0, 2)}, f)
+        os.replace(tmp, cache_file)                  # atomic: parallel runs never see half a file
     return {**state, "models": trained, "tuned_params": tuned}
 
 

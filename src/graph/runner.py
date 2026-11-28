@@ -12,6 +12,8 @@ from src.utils.data import ROOT, TARGET_COL
 from src.utils.seeds import set_seed
 from src.agents.explainer import run_explainer
 from src.agents.reporter import run_reporter
+from src.evaluation.flaw_injection import load_record
+from src.agents import trainer as trainer_module
 
 PROFILER_USES_LLM = False    # set True if you want the LLM profiler summary in benchmark runs
 EXPLAINER_USES_LLM = True    # runs after test scoring, so it never changes a score; falls back to a template
@@ -26,16 +28,20 @@ def _initial_state(name: str, seed: int) -> dict:
         "seed": seed,
         "train_path": f"{base}_train.csv",
         "val_path": f"{base}_val.csv",
+        # a time-ordered dataset names its date column (Experiment B "time" flaw)
+        **({"time_column": tc} if (tc := load_record(name, seed).get("time_column")) else {}),
     }
 
 
-def _run(system: str, name: str, seed: int, use_critic: bool) -> dict:
+def _run(system: str, name: str, seed: int, use_critic: bool, disabled: tuple = ()) -> dict:
     tracker = CostTracker()
     reset_stats()
+    trainer_module.REUSED_SECONDS[0] = 0.0
     row = {"system": system, "dataset": name, "seed": seed}
     try:
         set_seed(seed)
-        graph = build_graph(profiler_llm=PROFILER_USES_LLM, use_lead=True, use_critic=use_critic)
+        graph = build_graph(profiler_llm=PROFILER_USES_LLM, use_lead=True, use_critic=use_critic,
+                            disabled_agents=tuple(a for a in disabled if a != "explainer"))
         out = graph.invoke(_initial_state(name, seed), RUN_CONFIG)
 
         best = out["best_model"]
@@ -51,7 +57,8 @@ def _run(system: str, name: str, seed: int, use_critic: bool) -> dict:
         test = score_on_test(name, seed, predict_fn)
 
         out["test_score"] = round(test["roc_auc"], 4)
-        out = run_explainer(out, use_llm=EXPLAINER_USES_LLM)
+        if "explainer" not in disabled:
+            out = run_explainer(out, use_llm=EXPLAINER_USES_LLM)
         out = run_reporter(out)
         report_dir = ROOT / "results" / "raw" / "reports"
         report_dir.mkdir(parents=True, exist_ok=True)
@@ -84,7 +91,14 @@ def _run(system: str, name: str, seed: int, use_critic: bool) -> dict:
 
     s = get_stats()
     tracker.llm_calls, tracker.tokens = s["calls"], s["tokens"]
+    if s.get("failures"):          # API outage or quota: agents fell back, so the run is not valid
+        row.update(crashed=True, llm_failed=True,
+                   error=f"{s['failures']} LLM call(s) failed (quota or outage); rerun this run")
     row.update(tracker.summary())
+    reused = round(trainer_module.REUSED_SECONDS[0], 2)
+    if reused:            # report the real cost: add the training time that was reused from the cache
+        row["time_s"] = round(row["time_s"] + reused, 2)
+    row["reused_training_s"] = reused
     return row
 
 
@@ -94,6 +108,11 @@ def run_agents_no_critic(name: str, seed: int) -> dict:
 
 def run_agents_with_critic(name: str, seed: int) -> dict:
     return _run("agents_with_critic", name, seed, use_critic=True)
+
+
+def run_agents_no_features(name: str, seed: int) -> dict:
+    """Experiment C: system 5 without the extra-feature agent."""
+    return _run("agents_no_features", name, seed, use_critic=True, disabled=("feature_engineer",))
 
 
 if __name__ == "__main__":

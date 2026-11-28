@@ -26,13 +26,13 @@ TEMPERATURE = _cfg.get("temperature", 0)
 DEFAULT_SYSTEM = "You are a helpful assistant."   # same default as the old client, keeps old cache keys valid
 
 TIMEOUT_S = 120          # max wait for one API response
-MAX_ATTEMPTS = 3         # 1 try + 2 retries
+MAX_ATTEMPTS = 5         # 1 try + 4 retries (parallel runs share one key)
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
 CACHE_FILE = PROJECT_ROOT / "results" / "raw" / "llm_cache.jsonl"
 
 # Counters for the cost tracker. Cache hits are counted separately and are not calls.
-_stats = {"calls": 0, "tokens": 0, "cache_hits": 0}
+_stats = {"calls": 0, "tokens": 0, "cache_hits": 0, "failures": 0}
 _cache = None
 
 
@@ -75,7 +75,10 @@ def _load_cache() -> dict:
                 for line in f:
                     line = line.strip()
                     if line:
-                        entry = json.loads(line)
+                        try:
+                            entry = json.loads(line)
+                        except json.JSONDecodeError:   # half-written line from a parallel worker
+                            continue
                         _cache[entry["key"]] = entry["text"]
     return _cache
 
@@ -144,5 +147,6 @@ def ask(prompt: str, system: str = DEFAULT_SYSTEM) -> str:
                 _Retryable) as e:
             last_error = e
             if attempt < MAX_ATTEMPTS - 1:
-                time.sleep(15 * 2 ** attempt)   # wait 5 s, then 10 s
+                time.sleep(15 * 2 ** attempt)   # wait 15, 30, 60, 120 s
+    _stats["failures"] += 1
     raise RuntimeError(f"LLM call failed after {MAX_ATTEMPTS} attempts: {last_error}")

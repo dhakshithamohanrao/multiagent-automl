@@ -5,7 +5,8 @@ use_lead=True (default, system 4): after the evaluator the lead picks an action;
 finish, the action is applied and the chain runs again. The lead stops after 4 decisions.
 use_critic=True (system 5): the critic runs after every evaluator pass. On send_back with
 droppable columns, critic_fix drops them and the chain reruns (max 3 send-backs).
-`disabled_agents` is filled in by Phase 8.
+`disabled_agents` (Experiment C, ablation): "feature_engineer" removes the extra-feature agent
+(the lead may not choose add_features); "explainer" is handled in the runner, after scoring.
 """
 from langgraph.graph import END, START, StateGraph
 
@@ -21,6 +22,7 @@ from src.graph.state import State
 RUN_CONFIG = {"recursion_limit": 80}      # pass to graph.invoke: loops need more than the default 25 steps
 
 FIXABLE_CHECKS = ("single_feature_leakage", "id_like_columns")
+ABLATABLE = {"feature_engineer", "explainer"}     # the critic is ablated by use_critic=False (system 4)
 
 
 def _route(state: State) -> str:
@@ -39,11 +41,14 @@ def critic_fix_columns(state: State) -> list:
 
 def build_graph(use_critic: bool = False, disabled_agents: tuple = (),
                 profiler_llm: bool = True, use_lead: bool = True, critic_llm: bool = True):
-    if disabled_agents:
-        raise NotImplementedError("disabled_agents is added in Phase 8.")
+    unknown = set(disabled_agents) - ABLATABLE
+    if unknown:
+        raise ValueError(f"cannot disable {sorted(unknown)}; choose from {sorted(ABLATABLE)}")
+    blocked = ["add_features"] if "feature_engineer" in disabled_agents else []
 
     def profiler_node(state: State) -> State:
-        return run_profiler(state, use_llm=profiler_llm)
+        state = run_profiler(state, use_llm=profiler_llm)
+        return {**state, "blocked_actions": blocked} if blocked else state
 
     def feature_engineer_node(state: State) -> State:
         return run_feature_engineer(state)
