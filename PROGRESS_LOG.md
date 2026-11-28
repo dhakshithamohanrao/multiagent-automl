@@ -14,3 +14,10 @@
 
 ## Next step
 - 3.1-3.2: create src/llm/client.py, pip install ollama, pull the model, run the cache test.
+
+## 2026-11-28
+- Phases 4-6 done (see git log). Phase 7 code written (explainer, reporter, number test).
+- Moved to the PC. Finished the 8 remaining system 5 dev runs (results/tables/baselines.csv, 45 rows).
+
+## Next step
+- 7.5: read the dev reports in results/raw/reports/ by hand. 7.6: freeze system v1 in NOTES.md.
