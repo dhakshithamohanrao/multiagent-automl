@@ -15,7 +15,7 @@ def build_report(state: dict) -> str:
     L = [f"# Report: {state.get('dataset_name')}", "",
          f"**Goal:** {state.get('goal')}  ", f"**Target column:** {state.get('target')}  ",
          f"**Best model:** {state.get('best_model')}", "", "## Data profile", ""]
-    L += [f"- Rows: {_fmt(p.get('n_rows'))}",
+    L += [f"- Rows (training split): {_fmt(p.get('n_rows'))}",
           f"- Duplicate rows: {_fmt(p.get('duplicate_rows'))}",
           f"- Class balance: {_fmt(p.get('class_balance'))}", ""]
 

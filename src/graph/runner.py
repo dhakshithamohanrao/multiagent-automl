@@ -13,8 +13,8 @@ from src.utils.seeds import set_seed
 from src.agents.explainer import run_explainer
 from src.agents.reporter import run_reporter
 
-PROFILER_USES_LLM = False 
-EXPLAINER_USES_LLM = False   # template explanation until the LLM quota is sorted out  # set True if you want the LLM profiler summary in benchmark runs
+PROFILER_USES_LLM = False    # set True if you want the LLM profiler summary in benchmark runs
+EXPLAINER_USES_LLM = True    # runs after test scoring, so it never changes a score; falls back to a template
 
 
 def _initial_state(name: str, seed: int) -> dict:

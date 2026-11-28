@@ -88,6 +88,9 @@ def template_text(top: list) -> str:
 def valid_text(text: str, top: list) -> bool:
     """Only share_percent values may appear as numbers, and at least one sentence must exist."""
     allowed = {str(t["share_percent"]) for t in top}
+    # Digits inside feature names (V1, V1_per_V3) are names, not numbers: remove them first.
+    for name in sorted((t["feature"] for t in top), key=len, reverse=True):
+        text = re.sub(rf"(?<![\w.]){re.escape(name)}(?![\w])", " ", text)
     numbers = re.findall(r"\d+(?:\.\d+)?", text)
     return bool(text.strip()) and all(n in allowed for n in numbers)
 

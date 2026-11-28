@@ -8,4 +8,5 @@ Rules:
 - The only numbers you may write are share_percent values from the input, followed by a percent sign.
 - Do not mention any other number, score, or statistic.
 - Do not claim cause and effect. Say the feature "is associated with" or "influences" the prediction.
+- Never write the JSON field names (share_percent, direction); say "share of the model's influence".
 - Output the sentences only, no heading, no bullets.
