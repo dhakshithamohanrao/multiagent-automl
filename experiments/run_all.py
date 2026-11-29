@@ -6,7 +6,7 @@
   1. Experiment A  clean benchmark, five systems, all final datasets
   2. Experiment B  planted flaws, same systems
   3. AutoGluon     system 1 on A and B (separate environment .venv-ag)
-  4. Experiment C  ablation: agents without the feature agent, clean and flawed
+  4. Experiment C  ablation: agents without feature creation, clean and flawed
 """
 import argparse
 import sys

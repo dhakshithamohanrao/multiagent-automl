@@ -1,0 +1,47 @@
+{
+  "row": {
+    "system": "agents_with_critic",
+    "dataset": "upload_608f84b166",
+    "seed": 0,
+    "best_model": "random_forest",
+    "val_score": 0.7467,
+    "test_score": 0.8756,
+    "score_drop": -0.1289,
+    "test_f1": 0.8,
+    "test_balanced_accuracy": 0.8,
+    "test_rare_class_recall": 0.8,
+    "lead_actions": [
+      "add_features",
+      "tune_more",
+      "tune_more",
+      "finish"
+    ],
+    "lead_sources": [
+      "llm",
+      "llm",
+      "llm",
+      "llm"
+    ],
+    "lead_fallbacks": 0,
+    "dropped": {
+      "followup_score": "dropped by critic: single_feature_leakage {'followup_score': 1.0}"
+    },
+    "flags_raised": [],
+    "critic_drops": [
+      [
+        "followup_score"
+      ]
+    ],
+    "critic_sendbacks": 1,
+    "critic_source": "llm",
+    "time_s": 109.71,
+    "llm_calls": 5,
+    "tokens": 4466,
+    "cost": 0.0,
+    "reused_training_s": 0.0
+  },
+  "report": "# Report: upload_608f84b166\n\n**Goal:** predict the target column  \n**Target column:** target  \n**Predicted class (1):** `target = 1`. Scores, rare-class recall and the explanation all refer to this class.  \n**Best model:** random_forest\n\n## Data profile\n\n- Rows (training split): 90\n- Duplicate rows: 0\n- Class balance: {'0': 0.5, '1': 0.5}\n\n## Columns dropped\n\n- `followup_score`: dropped by critic: single_feature_leakage {'followup_score': 1.0}\n\n## Decisions\n\n1. drop_columns ['followup_score'] [critic]: critic: single_feature_leakage {'followup_score': 1.0}\n2. add_features  [llm]: Adding simple extra features from numeric columns can improve model performance.\n3. tune_more  [llm]: Models can be tuned further to improve performance.\n4. tune_more  [llm]: More tuning trials can help optimize the models further.\n5. finish  [llm]: No further actions are likely to significantly improve the model performance.\n\n## Models compared (validation)\n\n| Model | ROC-AUC | F1 | Balanced acc. | Rare-class recall |\n|---|---|---|---|---|\n| logistic_regression | 0.6978 | 0.5600 | 0.6333 | 0.4667 |\n| random_forest | 0.7467 | 0.6923 | 0.7333 | 0.6000 |\n| xgboost | 0.6444 | 0.4444 | 0.5000 | 0.4000 |\n| lightgbm | 0.6867 | 0.5926 | 0.6333 | 0.5333 |\n\n**Final score on the locked test set (ROC-AUC): 0.8756**\n\n## Critic\n\nVerdict: approve (llm): There are no flags, so the model work is accepted.\n\n## Explanation\n\nThe feature plas influences the prediction with a 26% share of the model's influence, where higher values push the prediction up. The mass feature accounts for 21% of the model's influence and is associated with pushing the prediction up when its values are higher. Similarly, the feature plas_minus_mass holds a 21% share of the model's influence, with higher values pushing the prediction up. The feature plas_minus_age contributes a 10% share of the model's influence, where higher values push the prediction up. Finally, age accounts for 9% of the model's influence, with higher values pushing the prediction up.\n\nTop features: plas (26%), mass (21%), plas_minus_mass (21%), plas_minus_age (10%), age (9%)\n",
+  "positive_class": "1",
+  "target": "target",
+  "dataset": "sample_diabetes_with_leak"
+}

@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.graph.upload import check_csv
+from src.graph.upload import check_csv, positive_class
 
 
 def _df(n=200, classes=2, rare=50):
@@ -38,3 +38,14 @@ def test_empty_target_values_are_reported():
 
 def test_single_column_file():
     assert "only one column" in check_csv(pd.DataFrame({"y": [0, 1] * 60}), "y")[0]
+
+
+def test_rarer_class_is_positive():
+    assert positive_class(pd.Series(["no"] * 30 + ["yes"] * 10)) == "yes"
+    assert positive_class(pd.Series([1] * 30 + [0] * 10)) == 0
+
+
+def test_tie_picks_the_class_that_sorts_last():
+    assert positive_class(pd.Series([1, 0] * 75)) == 1
+    assert positive_class(pd.Series([0, 1] * 75)) == 1
+    assert positive_class(pd.Series(["yes", "no"] * 20)) == "yes"

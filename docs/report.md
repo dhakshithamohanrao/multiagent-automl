@@ -32,7 +32,7 @@ catching problems, not scoring higher, and it costs about 10x the run time of Au
 | Seeds | 3 per dataset (0, 1, 2); seeds are averaged inside a dataset before any test |
 | Experiment A | clean data: 7 systems x 15 datasets x 3 seeds = 315 runs |
 | Experiment B | 5 planted flaws x 15 datasets x 3 seeds, for every system = 1,575 runs |
-| Experiment C | system 5 without the feature-engineer agent, on A and B (included above) |
+| Experiment C | system 5 without feature creation (the lead may not choose `add_features`; the feature engineer's basic column clean-up still runs), on A and B (included above) |
 | LLM | Gemini 3.5 Flash-Lite, temperature 0, same model for every LLM system |
 | Budget | 120 s for FLAML and AutoGluon; the agents' lead has 4 decisions, the critic 3 send-backs |
 | Scoring | the locked test split is read only by `score_on_test()` |
@@ -55,7 +55,7 @@ Mean over 15 datasets, 95% bootstrap confidence interval over datasets.
 | 3 Single LLM | 0.930 [0.891, 0.964] | -0.002 [-0.006, 0.001] | 26 s | 1.0 | 0 | - |
 | 4 Agents, no critic | 0.932 [0.892, 0.966] | 0.006 [0.001, 0.013] | 320 s | 3.5 | 0 | - |
 | **5 Agents + critic** | 0.932 [0.892, 0.967] | 0.006 [0.000, 0.012] | 315 s | 1.7 | 0 | 9 of 45 |
-| 5 without feature agent (C) | 0.930 [0.888, 0.966] | 0.007 [0.001, 0.014] | 206 s | 2.9 | 0 | 10 of 45 |
+| 5 without feature creation (C) | 0.930 [0.888, 0.966] | 0.007 [0.001, 0.014] | 206 s | 2.9 | 0 | 10 of 45 |
 
 ### Table 2: planted flaws (Experiments B and C)
 
@@ -70,7 +70,7 @@ bootstrap CI. A silent mistake is a run where the flaw was not caught.
 | 3 Single LLM | 27% [18, 37] | 164 | 0.062 [0.036, 0.090] | 0.003 |
 | 4 Agents, no critic | 44% [33, 55] | 127 | 0.057 [0.036, 0.079] | 0.010 |
 | **5 Agents + critic** | **96% [91, 99]** | **10** | **0.022 [0.012, 0.035]** | 0.003 |
-| 5 without feature agent (C) | 96% [91, 99] | 10 | 0.022 [0.012, 0.034] | 0.003 |
+| 5 without feature creation (C) | 96% [91, 99] | 10 | 0.022 [0.012, 0.034] | 0.003 |
 
 Flaws caught per flaw type (out of 45 runs each):
 
@@ -82,7 +82,7 @@ Flaws caught per flaw type (out of 45 runs each):
 | 3 Single LLM | 1 | 44 | 0 | 16 | 0 |
 | 4 Agents, no critic | 3 | 42 | 0 | 45 | 8 |
 | **5 Agents + critic** | **35** | **45** | **45** | **45** | **45** |
-| 5 without feature agent (C) | 35 | 45 | 45 | 45 | 45 |
+| 5 without feature creation (C) | 35 | 45 | 45 | 45 | 45 |
 
 ![Flaw catch rates](../results/figures/fig1_flaw_catch_rates.png)
 
@@ -133,9 +133,9 @@ the Friedman results, every catch-rate result and the 5 vs 4 score-drop result s
 - **The tools catch ID columns and imbalance only by accident.** AutoGluon and FLAML "catch" an ID
   flaw when their model happens not to rely on it (test score within 0.02 of the clean run); they
   never flag anything, because they have no way to.
-- **Experiment C: the feature engineer does not matter for trust.** Without it, system 5 catches
+- **Experiment C: creating extra features does not matter for trust.** Without it, system 5 catches
   exactly the same flaws, has the same score drop and the same clean accuracy (p = 0.16), and runs
-  35% faster (206 s against 315 s). The feature agent adds cost and no measurable value on these
+  35% faster (206 s against 315 s). Feature creation adds cost and no measurable value on these
   datasets.
 - **Cost.** System 5 takes about 315 s per run against 29 s for AutoGluon and 120 s for FLAML, and
   uses a few thousand LLM tokens per run (well under one US cent on the paid tier).
@@ -216,7 +216,7 @@ the Friedman results, every catch-rate result and the 5 vs 4 score-drop result s
    columns; the critic should report them once instead of spending up to 3 retraining rounds.
 3. **Unknown flaws.** Test the critic on real datasets with documented problems it was not
    designed for, to measure how far the checks generalise.
-4. **Drop or rethink the feature-engineer agent**: it adds 35% run time without a measurable gain.
+4. **Drop or rethink feature creation** (`add_features`): it adds 35% run time without a measurable gain.
 5. **More datasets and other task types** (multiclass, regression) to raise statistical power on
    clean data.
 

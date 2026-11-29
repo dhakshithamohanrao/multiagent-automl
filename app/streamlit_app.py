@@ -135,24 +135,29 @@ def render(payload: dict):
     def vs(key, digits=3, unit=""):
         if not nc or row.get(key) is None or nc.get(key) is None:
             return None
-        return f"{row[key] - nc[key]:+.{digits}f}{unit} vs. no critic"
+        diff = row[key] - nc[key]
+        if round(diff, digits) == 0:
+            return None                                # identical runs: no delta noise
+        return f"{diff:+.{digits}f}{unit} vs. no critic"
 
     # --- verdict card
     with st.container(border=True):
         top = st.container(horizontal=True, vertical_alignment="center")
         top.markdown(f"**Recommended model:** :{color}-badge[{MODEL_NAMES.get(best, best)}]")
         top.badge(headline, icon=icon, color=color)
+        if payload.get("positive_class") is not None:
+            top.caption(f"Predicting: `{payload.get('target', 'target')} = {payload['positive_class']}`")
         cards = st.container(horizontal=True)
         cards.metric("Reported score", fmt(row.get("val_score")), vs("val_score"),
-                     delta_color="off", border=True,
+                     delta_color="off", border=True, height="stretch",
                      help="Validation ROC-AUC: what the system tells you (1.0 = perfect, 0.5 = guessing).")
         cards.metric("Score on unseen data", fmt(row.get("test_score")), vs("test_score"),
-                     border=True, help="ROC-AUC on the locked test split, read once at the end.")
+                     border=True, height="stretch", help="ROC-AUC on the locked test split, read once at the end.")
         cards.metric("Gap", fmt(row.get("score_drop")), vs("score_drop"),
-                     delta_color="inverse", border=True,
+                     delta_color="inverse", border=True, height="stretch",
                      help="Reported minus unseen. Near 0 means the reported score was honest.")
         cards.metric("Run time", f"{row.get('time_s', 0):.0f} s", vs("time_s", 0, " s"),
-                     delta_color="off", border=True)
+                     delta_color="off", border=True, height="stretch")
         if nc:
             st.caption(f"Same data, same agents **without the critic**: reported "
                        f"{fmt(nc.get('val_score'))}, unseen {fmt(nc.get('test_score'))}, "
@@ -341,9 +346,12 @@ else:
             for p in problems:
                 st.error(p, icon=":material/error:")
             if not problems:
+                from src.graph.upload import positive_class
                 counts = df[target].value_counts()
                 st.success(f"Ready to run. Classes: {counts.index[0]} ({counts.iloc[0]} rows), "
-                           f"{counts.index[1]} ({counts.iloc[1]} rows).", icon=":material/check_circle:")
+                           f"{counts.index[1]} ({counts.iloc[1]} rows). The model will predict "
+                           f"`{target} = {positive_class(df[target])}` (the rarer class, or the "
+                           "last one when tied).", icon=":material/check_circle:")
 
         run_id = hashlib.sha1(raw + str(target).encode()).hexdigest()
         with st.container(border=True):
@@ -363,6 +371,7 @@ else:
                     st.stop()
                 status.update(label="Done", state="complete", expanded=False)
             result["dataset"] = Path(name).stem
+            result["target"] = target
             st.session_state["result"] = {"id": run_id, "payload": result}
         saved = st.session_state.get("result")
         if saved and saved["id"] == run_id:            # keep the result across reruns (tabs, download)

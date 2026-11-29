@@ -29,8 +29,8 @@ agents_with_critic,5 Agents + critic,id,45,45,1.0,0.0058
 agents_with_critic,5 Agents + critic,duplicates,45,45,1.0,0.0234
 agents_with_critic,5 Agents + critic,imbalance,45,45,1.0,0.0234
 agents_with_critic,5 Agents + critic,time,45,45,1.0,0.0055
-agents_no_features,5 without feature agent (C),leak,35,45,0.778,0.0506
-agents_no_features,5 without feature agent (C),id,45,45,1.0,0.0074
-agents_no_features,5 without feature agent (C),duplicates,45,45,1.0,0.0234
-agents_no_features,5 without feature agent (C),imbalance,45,45,1.0,0.0192
-agents_no_features,5 without feature agent (C),time,45,45,1.0,0.0072
+agents_no_features,5 without feature creation (C),leak,35,45,0.778,0.0506
+agents_no_features,5 without feature creation (C),id,45,45,1.0,0.0074
+agents_no_features,5 without feature creation (C),duplicates,45,45,1.0,0.0234
+agents_no_features,5 without feature creation (C),imbalance,45,45,1.0,0.0192
+agents_no_features,5 without feature creation (C),time,45,45,1.0,0.0072

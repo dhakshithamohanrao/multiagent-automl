@@ -32,7 +32,7 @@ SYSTEMS = ["plain_pipeline", "autogluon", "flaml", "single_llm",
 LABELS = {"plain_pipeline": "Plain pipeline (reference)", "autogluon": "1 AutoGluon",
           "flaml": "2 FLAML", "single_llm": "3 Single LLM",
           "agents_no_critic": "4 Agents, no critic", "agents_with_critic": "5 Agents + critic",
-          "agents_no_features": "5 without feature agent (C)"}
+          "agents_no_features": "5 without feature creation (C)"}
 COLORS = {"plain_pipeline": "#2a78d6", "autogluon": "#eb6834", "flaml": "#1baf7a",
           "single_llm": "#eda100", "agents_no_critic": "#e87ba4",
           "agents_with_critic": "#008300", "agents_no_features": "#6250d6"}

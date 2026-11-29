@@ -28,3 +28,6 @@
   after the State-schema bug (NOTES.md).
 - Phase 10: Streamlit demo with no-key example mode, README, architecture diagram, fresh-clone
   test, v1.0 tag.
+- Demo hosted on Streamlit Community Cloud (demo-only), redesigned, sample CSV added; upload
+  positive-class tie bug fixed; README rewritten as a full user guide with screenshots and a
+  recorded example run.

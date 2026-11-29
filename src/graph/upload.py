@@ -45,10 +45,20 @@ def check_csv(df: pd.DataFrame, target: str) -> list:
     return problems
 
 
+def positive_class(y: pd.Series):
+    """The class encoded as 1: the rarer one, as for every benchmark dataset.
+
+    On a tie, value_counts() order is arbitrary, so pick the class that sorts last
+    (1 over 0, "yes" over "no", True over False): the usual meaning of "positive".
+    """
+    counts = y.value_counts()
+    rarest = [c for c, n in counts.items() if n == counts.min()]
+    return sorted(rarest, key=str)[-1]
+
+
 def prepare(df: pd.DataFrame, target: str, seed: int = 0) -> str:
     """Encode the target, write the locked splits and return the dataset name to run on."""
-    counts = df[target].value_counts()
-    positive = counts.index[-1]                      # rarer class -> 1, as for every dataset
+    positive = positive_class(df[target])
     data = df.drop(columns=[target]).copy()
     data[TARGET_COL] = (df[target] == positive).astype(int).values
     digest = hashlib.sha1(pd.util.hash_pandas_object(df, index=False).values.tobytes())
@@ -63,4 +73,8 @@ def run_upload(df: pd.DataFrame, target: str, seed: int = 0) -> dict:
     row = run_agents_with_critic(name, seed)
     path = ROOT / "results" / "raw" / "reports" / f"agents_with_critic_{name}_seed{seed}.md"
     report = path.read_text(encoding="utf-8") if path.exists() else ""
-    return {"row": row, "report": report}
+    positive = positive_class(df[target])
+    note = (f"**Predicted class (1):** `{target} = {positive}`. Scores, rare-class recall and "
+            "the explanation all refer to this class.  \n")
+    report = report.replace("**Best model:**", note + "**Best model:**", 1)
+    return {"row": row, "report": report, "positive_class": str(positive)}
