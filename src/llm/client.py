@@ -90,6 +90,42 @@ def _save_to_cache(key: str, text: str) -> None:
         f.write(json.dumps({"key": key, "text": text}, ensure_ascii=False) + "\n")
 
 
+# Shared rate limit: every process on this machine spaces its API calls at least
+# MIN_INTERVAL_S apart (coordinated through a lock file), so parallel runs stay under the
+# per-minute quota of one key. It only delays calls; answers are unchanged.
+MIN_INTERVAL_S = float(os.getenv("LLM_MIN_INTERVAL_S", "4.5"))
+RATE_FILE = PROJECT_ROOT / "results" / "raw" / "llm_rate.lock"
+
+
+def _wait_for_slot() -> None:
+    if MIN_INTERVAL_S <= 0:
+        return
+    import msvcrt
+    RATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(RATE_FILE, "a+b") as f:
+        while True:                                   # exclusive lock on the first byte
+            try:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                time.sleep(0.2)
+        try:
+            f.seek(0)
+            raw = f.read().decode(errors="ignore").strip()
+            last = float(raw) if raw else 0.0
+            wait = last + MIN_INTERVAL_S - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            f.seek(0)
+            f.truncate()
+            f.write(f"{time.time():.3f}".encode())
+            f.flush()
+        finally:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
 def _call_gemini(system: str, prompt: str):
     """One API request. Returns (text, total_tokens)."""
     url = (
@@ -137,6 +173,7 @@ def ask(prompt: str, system: str = DEFAULT_SYSTEM) -> str:
     last_error = None
     for attempt in range(MAX_ATTEMPTS):
         try:
+            _wait_for_slot()
             text, tokens = _call_gemini(system, prompt)
             _stats["calls"] += 1
             _stats["tokens"] += tokens

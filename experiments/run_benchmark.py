@@ -8,6 +8,14 @@ Resumable: finished runs are skipped. Runs where the LLM API failed are retried 
 Runs execute in parallel worker processes (one run per process, each seeded on its own, so the
 results do not depend on the number of workers). Progress goes to results/raw/run.log.
 """
+import os
+
+# Each worker is one single-threaded run. Without this, every process reserves buffers for all
+# 28 threads of the math libraries (~2 GB of committed memory each), and many parallel runs
+# exhaust Windows' memory limit. Set before numpy is imported; worker processes inherit it.
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
+
 import argparse
 import json
 import sys
@@ -32,7 +40,8 @@ from src.utils.helpers import RESULTS_FILE, write_result
 SYSTEM_NAMES = ["plain_pipeline", "flaml", "single_llm", "agents_no_critic", "agents_with_critic"]
 EXTRA_NAMES = ["autogluon"]                       # system 1: separate environment, run with --systems
 ABLATION_NAMES = ["agents_no_features"]          # Experiment C (run_ablation.py)
-BUDGET_SYSTEMS = {"flaml", "autogluon"}           # time-budget tools: fixed CPU share, own pool
+BUDGET_SYSTEMS = {"flaml", "autogluon"}
+LLM_SYSTEMS = {"single_llm", "agents_no_critic", "agents_with_critic", "agents_no_features"}           # time-budget tools: fixed CPU share, own pool
 LOG_FILE = ROOT / "results" / "raw" / "run.log"
 PLAN_FILE = ROOT / "results" / "raw" / "planned_runs.json"
 TABLES = ROOT / "results" / "tables"
@@ -189,7 +198,9 @@ def main(argv=None, default_flaws=("none",), default_systems=None) -> None:
     ap.add_argument("--datasets", nargs="+", default=None, help="only these datasets")
     ap.add_argument("--flaws", nargs="+", default=list(default_flaws), choices=["none", *FLAWS])
     ap.add_argument("--seeds", nargs="+", type=int, default=None)
-    ap.add_argument("--workers", type=int, default=12, help="parallel runs (FLAML runs extra, max 2)")
+    ap.add_argument("--workers", type=int, default=10, help="parallel runs of the other systems")
+    ap.add_argument("--budget-workers", type=int, default=FLAML_WORKERS,
+                    help="parallel FLAML/AutoGluon runs (4 threads each)")
     ap.add_argument("--limit", type=int, default=None, help="stop after this many NEW runs")
     ap.add_argument("--max-llm-failures", type=int, default=3,
                     help="stop when this many runs in a row hit LLM API failures")
@@ -222,7 +233,7 @@ def main(argv=None, default_flaws=("none",), default_systems=None) -> None:
         todo = todo[:args.limit]
     log(f"=== {experiment}: {len(jobs)} runs selected on {len(bases)} datasets, "
         f"{len(jobs) - len(todo)} already done, {len(todo)} to run "
-        f"({args.workers} parallel + up to {FLAML_WORKERS} FLAML) ===")
+        f"({args.workers} parallel + up to {args.budget_workers} FLAML/AutoGluon) ===")
     if not todo:
         export_tables()
         return
@@ -235,7 +246,7 @@ def main(argv=None, default_flaws=("none",), default_systems=None) -> None:
 
     llm_fail_streak, n_done = 0, 0
     ctx = get_context("spawn")
-    with ProcessPoolExecutor(max_workers=args.workers, mp_context=ctx, max_tasks_per_child=1) as pool,          ProcessPoolExecutor(max_workers=FLAML_WORKERS, mp_context=ctx, max_tasks_per_child=1) as fpool:
+    with ProcessPoolExecutor(max_workers=args.workers, mp_context=ctx, max_tasks_per_child=1) as pool,          ProcessPoolExecutor(max_workers=args.budget_workers, mp_context=ctx, max_tasks_per_child=1) as fpool:
         futures = {}
         for system, base, seed, flaw in todo:
             ex = fpool if system in BUDGET_SYSTEMS else pool
@@ -245,8 +256,14 @@ def main(argv=None, default_flaws=("none",), default_systems=None) -> None:
             name = prepared[(base, seed, flaw)]
             try:
                 row = fut.result()
-            except Exception as e:                   # the worker process itself died
-                row = {"crashed": True, "error": f"worker died: {type(e).__name__}: {e}"}
+            except Exception as e:                   # the worker process died (memory, killed):
+                # an infrastructure failure, not a result of the system. Nothing is saved, and
+                # since the pool is now broken, stop; rerunning the command picks the run up again.
+                log(f"STOPPING: worker process died ({type(e).__name__}: {str(e)[:120]}). "
+                    "Nothing was saved for it; rerun the same command to continue.")
+                for f in futures:
+                    f.cancel()
+                break
             row.update(run_id=run_id(system, base, seed, flaw), system=system, dataset=name,
                        base_dataset=base, seed=seed, flaw=flaw, set=args.set)
             write_result(row)
@@ -265,7 +282,8 @@ def main(argv=None, default_flaws=("none",), default_systems=None) -> None:
                     status += f"  (reused {row['reused_training_s']:.0f}s of training)"
             log(f"[{n_done}/{len(todo)}] {row['run_id']}  {row.get('time_s') or 0:.0f}s  {status}")
 
-            llm_fail_streak = llm_fail_streak + 1 if row.get("llm_failed") else 0
+            if system in LLM_SYSTEMS:            # only runs that use Gemini count for the quota stop
+                llm_fail_streak = llm_fail_streak + 1 if row.get("llm_failed") else 0
             if llm_fail_streak >= args.max_llm_failures:
                 log(f"STOPPING: {llm_fail_streak} runs in a row hit LLM API failures "
                     "(quota?). Finished runs are saved; rerun the same command later.")
