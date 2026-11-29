@@ -1,0 +1,16 @@
+test,data,metric,systems,n_blocks,n_untied,statistic,p_value,mean_diff,median_diff,mean_ranks
+friedman,clean,test_score,plain_pipeline vs autogluon vs flaml vs single_llm vs agents_no_critic vs agents_with_critic,15,,6.875000000000053,0.23010394967682568,,,"{""plain_pipeline"": 4.1, ""autogluon"": 2.83, ""flaml"": 2.9, ""single_llm"": 4.03, ""agents_no_critic"": 3.63, ""agents_with_critic"": 3.5}"
+friedman,flaws,caught,plain_pipeline vs autogluon vs flaml vs single_llm vs agents_no_critic vs agents_with_critic,75,,218.92857142857133,2.52043028177544e-45,,,"{""plain_pipeline"": 4.17, ""autogluon"": 4.25, ""flaml"": 4.07, ""single_llm"": 3.77, ""agents_no_critic"": 3.21, ""agents_with_critic"": 1.53}"
+friedman,flaws,score_drop,plain_pipeline vs autogluon vs flaml vs single_llm vs agents_no_critic vs agents_with_critic,75,,31.715705765407662,6.763189612956846e-06,,,"{""plain_pipeline"": 2.56, ""autogluon"": 3.29, ""flaml"": 3.81, ""single_llm"": 3.93, ""agents_no_critic"": 3.46, ""agents_with_critic"": 3.95}"
+wilcoxon,clean,test_score,agents_with_critic vs agents_no_critic,15,4.0,3.0,0.4652088184521418,0.00012000000000001639,0.0,
+wilcoxon,clean,score_drop,agents_with_critic vs agents_no_critic,15,5.0,1.0,0.07961580146011343,-0.0002800000000000004,0.0,
+wilcoxon,flaws,caught,agents_with_critic vs agents_no_critic,75,45.0,0.0,5.432716236408239e-10,0.5200000000000001,0.33333333333333337,
+wilcoxon,flaws,score_drop,agents_with_critic vs agents_no_critic,75,58.0,394.0,0.00035278859026119933,-0.03479288888888889,-8.673617379884035e-19,
+wilcoxon,clean,test_score,agents_with_critic vs flaml,15,14.0,49.0,0.8260910288588201,0.0007711111111111298,-0.00019999999999986695,
+wilcoxon,clean,score_drop,agents_with_critic vs flaml,15,14.0,13.0,0.013150364234284668,0.007026666666666667,0.002933333333333333,
+wilcoxon,flaws,caught,agents_with_critic vs flaml,75,65.0,0.0,1.8436438221468325e-13,0.7511111111111112,1.0,
+wilcoxon,flaws,score_drop,agents_with_critic vs flaml,75,71.0,768.0,0.0034755010897466188,-0.043770666666666666,-0.0035999999999999956,
+wilcoxon,clean,test_score,agents_with_critic vs agents_no_features,15,12.0,21.0,0.15793931050013033,0.002102222222222235,0.00013333333333342967,
+wilcoxon,clean,score_drop,agents_with_critic vs agents_no_features,15,11.0,28.0,0.6566419342620566,-0.0011022222222222225,0.0,
+wilcoxon,flaws,caught,agents_with_critic vs agents_no_features,75,0.0,,1.0,0.0,0.0,
+wilcoxon,flaws,score_drop,agents_with_critic vs agents_no_features,75,59.0,869.0,0.9038751013251263,0.0004306666666666675,0.0,

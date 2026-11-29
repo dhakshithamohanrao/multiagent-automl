@@ -104,6 +104,8 @@ def run_single_llm(name: str, seed: int, save: bool = True) -> dict:
                    test_rare_class_recall=_r(m.get("rare_class_recall")))
     except Exception as e:          # crashes are results, not hidden
         row.update(crashed=True, error=str(e)[-500:])
+        if str(e).startswith("LLM call failed"):    # quota/outage, not the system's fault: rerun
+            row["llm_failed"] = True
 
     usage1 = get_usage()
     row.update(time_s=round(time.time() - t0, 1),

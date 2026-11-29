@@ -29,3 +29,4 @@ class State(TypedDict, total=False):
     time_column: str
     sensitive_column: str
     explanation: dict
+    blocked_actions: list  # Experiment C: lead actions that are switched off (e.g. add_features)

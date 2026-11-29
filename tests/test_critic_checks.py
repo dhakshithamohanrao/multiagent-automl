@@ -110,3 +110,18 @@ def test_unknown_agent_cannot_be_disabled():
     with _pytest.raises(ValueError):
         build_graph(use_critic=True, disabled_agents=("critic_typo",))
     build_graph(use_critic=True, disabled_agents=("feature_engineer",))   # builds fine
+
+
+def test_blocked_actions_survive_the_graph_state():
+    """LangGraph keeps only keys declared in State: the ablation's blocked list must be one."""
+    from langgraph.graph import END, StateGraph
+    from src.graph.state import State
+
+    g = StateGraph(State)
+    g.add_node("set", lambda s: {**s, "blocked_actions": ["add_features"]})
+    g.add_node("read", lambda s: s)
+    g.set_entry_point("set")
+    g.add_edge("set", "read")
+    g.add_edge("read", END)
+    out = g.compile().invoke({"dataset_name": "x"})
+    assert out.get("blocked_actions") == ["add_features"]

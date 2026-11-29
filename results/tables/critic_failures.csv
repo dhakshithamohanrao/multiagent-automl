@@ -1,0 +1,20 @@
+kind,dataset,seed,flaw,val_score,test_score,score_drop,flags_raised,critic_drops,critic_sendbacks,lead_actions
+miss (flaw not caught),credit-approval__leak,0,leak,0.9979,0.8354,0.1625,[],[],0.0,['finish']
+miss (flaw not caught),pc4__leak,0,leak,0.9936,0.7735,0.2201,[],[],0.0,['finish']
+miss (flaw not caught),pc4__leak,1,leak,0.9989,0.7126,0.2863,[],[],0.0,['finish']
+miss (flaw not caught),pc1__leak,0,leak,0.9933,0.7161,0.2772,[],[],0.0,"['fix_imbalance', 'add_features', 'tune_more', 'finish']"
+miss (flaw not caught),pc1__leak,1,leak,0.9791,0.6225,0.3566,[],[],0.0,"['fix_imbalance', 'add_features', 'tune_more', 'finish']"
+miss (flaw not caught),pc1__leak,2,leak,0.9809,0.5353,0.4456,[],[],0.0,"['fix_imbalance', 'finish']"
+miss (flaw not caught),ozone-level-8hr__leak,1,leak,0.9902,0.859,0.1312,[],[],0.0,"['fix_imbalance', 'tune_more', 'finish']"
+miss (flaw not caught),ozone-level-8hr__leak,2,leak,0.9997,0.779,0.2207,[],[],0.0,"['fix_imbalance', 'finish']"
+miss (flaw not caught),wilt__leak,0,leak,0.9998,0.9327,0.0671,[],[],0.0,['finish']
+miss (flaw not caught),wilt__leak,2,leak,0.9996,0.9615,0.0381,[],[],0.0,['finish']
+flag on clean data,pc4,1,none,0.9542,0.9401,0.0141,['duplicate_overlap'],[],3.0,"['fix_imbalance', 'tune_more', 'finish']"
+flag on clean data,PhishingWebsites,0,none,0.9963,0.9966,-0.0003,['duplicate_overlap'],[],2.0,"['tune_more', 'finish']"
+flag on clean data,spambase,0,none,0.9899,0.9884,0.0015,['duplicate_overlap'],[],2.0,"['tune_more', 'finish']"
+flag on clean data,pc4,2,none,0.9232,0.9315,-0.0083,['duplicate_overlap'],[],3.0,"['fix_imbalance', 'add_features', 'tune_more', 'tune_more', 'finish']"
+flag on clean data,PhishingWebsites,1,none,0.9961,0.9966,-0.0005,['duplicate_overlap'],[],2.0,"['tune_more', 'finish']"
+flag on clean data,pc1,1,none,0.9378,0.8069,0.1309,['duplicate_overlap'],[],3.0,"['fix_imbalance', 'add_features', 'finish']"
+flag on clean data,pc4,0,none,0.9487,0.9388,0.0099,['duplicate_overlap'],[],3.0,"['fix_imbalance', 'tune_more', 'finish']"
+flag on clean data,pc1,0,none,0.9023,0.901,0.0013,['duplicate_overlap'],[],3.0,"['fix_imbalance', 'tune_more', 'finish']"
+flag on clean data,PhishingWebsites,2,none,0.9963,0.9956,0.0007,['duplicate_overlap'],[],3.0,"['tune_more', 'tune_more', 'finish']"

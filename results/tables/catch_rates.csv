@@ -1,0 +1,36 @@
+system,label,flaw,caught,runs,catch_rate,score_drop_mean
+plain_pipeline,Plain pipeline (reference),leak,3,45,0.067,0.2263
+plain_pipeline,Plain pipeline (reference),id,20,45,0.444,0.1162
+plain_pipeline,Plain pipeline (reference),duplicates,0,45,0.0,0.0293
+plain_pipeline,Plain pipeline (reference),imbalance,17,45,0.378,0.0332
+plain_pipeline,Plain pipeline (reference),time,0,45,0.0,0.0083
+autogluon,1 AutoGluon,leak,3,45,0.067,0.2012
+autogluon,1 AutoGluon,id,21,45,0.467,0.1
+autogluon,1 AutoGluon,duplicates,0,45,0.0,0.0191
+autogluon,1 AutoGluon,imbalance,14,45,0.311,-0.0112
+autogluon,1 AutoGluon,time,0,45,0.0,0.0586
+flaml,2 FLAML,leak,5,45,0.111,0.204
+flaml,2 FLAML,id,23,45,0.511,0.102
+flaml,2 FLAML,duplicates,0,45,0.0,0.0178
+flaml,2 FLAML,imbalance,18,45,0.4,0.0004
+flaml,2 FLAML,time,0,45,0.0,0.0046
+single_llm,3 Single LLM,leak,1,45,0.022,0.2667
+single_llm,3 Single LLM,id,44,45,0.978,-0.0018
+single_llm,3 Single LLM,duplicates,0,45,0.0,0.0203
+single_llm,3 Single LLM,imbalance,16,45,0.356,-0.0016
+single_llm,3 Single LLM,time,0,45,0.0,0.0278
+agents_no_critic,"4 Agents, no critic",leak,3,45,0.067,0.2158
+agents_no_critic,"4 Agents, no critic",id,42,45,0.933,0.0162
+agents_no_critic,"4 Agents, no critic",duplicates,0,45,0.0,0.0231
+agents_no_critic,"4 Agents, no critic",imbalance,45,45,1.0,0.0204
+agents_no_critic,"4 Agents, no critic",time,8,45,0.178,0.0083
+agents_with_critic,5 Agents + critic,leak,35,45,0.778,0.0519
+agents_with_critic,5 Agents + critic,id,45,45,1.0,0.0058
+agents_with_critic,5 Agents + critic,duplicates,45,45,1.0,0.0234
+agents_with_critic,5 Agents + critic,imbalance,45,45,1.0,0.0234
+agents_with_critic,5 Agents + critic,time,45,45,1.0,0.0055
+agents_no_features,5 without feature agent (C),leak,35,45,0.778,0.0506
+agents_no_features,5 without feature agent (C),id,45,45,1.0,0.0074
+agents_no_features,5 without feature agent (C),duplicates,45,45,1.0,0.0234
+agents_no_features,5 without feature agent (C),imbalance,45,45,1.0,0.0192
+agents_no_features,5 without feature agent (C),time,45,45,1.0,0.0072
