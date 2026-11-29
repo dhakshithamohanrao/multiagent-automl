@@ -1,0 +1,50 @@
+{
+ "title": "Clean data with real duplicate rows",
+ "note": "No flaw was planted, but 57% of the validation rows also appear in the training rows of this public dataset. The critic's duplicate flag here is correct.",
+ "dataset": "PhishingWebsites",
+ "seed": 0,
+ "row": {
+  "system": "agents_with_critic",
+  "dataset": "PhishingWebsites",
+  "seed": 0,
+  "val_score": 0.9963,
+  "test_score": 0.9966,
+  "score_drop": -0.0003,
+  "flaw_caught": null,
+  "time_s": 400.35,
+  "llm_calls": 5,
+  "tokens": 3162,
+  "flags_raised": [
+   "duplicate_overlap"
+  ],
+  "critic_drops": [],
+  "critic_sendbacks": 2,
+  "best_model": "xgboost",
+  "lead_actions": [
+   "tune_more",
+   "finish"
+  ]
+ },
+ "no_critic_row": {
+  "system": "agents_no_critic",
+  "dataset": "PhishingWebsites",
+  "seed": 0,
+  "val_score": 0.9964,
+  "test_score": 0.9963,
+  "score_drop": 0.0001,
+  "flaw_caught": null,
+  "time_s": 524.57,
+  "llm_calls": 4,
+  "tokens": 3247,
+  "flags_raised": [],
+  "critic_drops": null,
+  "critic_sendbacks": null,
+  "best_model": "xgboost",
+  "lead_actions": [
+   "tune_more",
+   "tune_more",
+   "finish"
+  ]
+ },
+ "report": "# Report: PhishingWebsites\n\n**Goal:** predict the target column  \n**Target column:** target  \n**Best model:** xgboost\n\n## Data profile\n\n- Rows (training split): 6633\n- Duplicate rows: 2348\n- Class balance: {'0': 0.5569, '1': 0.4431}\n\n## Columns dropped\n\n- none\n\n## Decisions\n\n1. tune_more  [llm]: The models are performing strongly with high AUC, but more tuning can squeeze out better performance before finishing.\n2. finish  [llm]: Validation performance is already very strong across multiple models with high ROC AUC and balanced accuracy.\n\n## Models compared (validation)\n\n| Model | ROC-AUC | F1 | Balanced acc. | Rare-class recall |\n|---|---|---|---|---|\n| logistic_regression | 0.9822 | 0.9279 | 0.9352 | 0.9265 |\n| random_forest | 0.9962 | 0.9707 | 0.9733 | 0.9653 |\n| xgboost | 0.9963 | 0.9692 | 0.9719 | 0.9632 |\n| lightgbm | 0.9962 | 0.9748 | 0.9768 | 0.9673 |\n\n**Final score on the locked test set (ROC-AUC): 0.9966**\n\n## Critic\n\nVerdict: send_back (llm): The duplicate_overlap check failed with a serious severity flag as the share_of_val 0.5726 exceeds the limit of 0.531.\n- duplicate_overlap [serious]: {'overlap_rows': 1266, 'share_of_val': 0.5726, 'train_internal_dup_share': 0.354, 'limit': 0.531}\n\n## Explanation\n\nThe feature SSLfinal_State accounts for 21% of the model's influence, where higher values push the prediction down. The feature URL_of_Anchor holds a 20% share of the model's influence, with higher values also pushing the prediction down. Additionally, web_traffic represents 7% of the model's influence, Prefix_Suffix contributes 6% of the model's influence, and Links_in_tags makes up 5% of the model's influence, all functioning such that higher values push the prediction down.\n\nTop features: SSLfinal_State (21%), URL_of_Anchor (20%), web_traffic (7%), Prefix_Suffix (6%), Links_in_tags (5%)\n"
+}

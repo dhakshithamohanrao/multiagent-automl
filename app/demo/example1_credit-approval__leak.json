@@ -1,0 +1,52 @@
+{
+ "title": "Planted leak, caught",
+ "note": "A column that copies the answer (account_score) was planted in the training data. The critic finds it and drops it before the final model is chosen.",
+ "dataset": "credit-approval__leak",
+ "seed": 1,
+ "row": {
+  "system": "agents_with_critic",
+  "dataset": "credit-approval__leak",
+  "seed": 1,
+  "val_score": 0.9486,
+  "test_score": 0.956,
+  "score_drop": -0.0074,
+  "flaw_caught": 1,
+  "time_s": 305.05,
+  "llm_calls": 6,
+  "tokens": 4910,
+  "flags_raised": [],
+  "critic_drops": [
+   [
+    "account_score"
+   ]
+  ],
+  "critic_sendbacks": 1,
+  "best_model": "xgboost",
+  "lead_actions": [
+   "tune_more",
+   "add_features",
+   "tune_more",
+   "finish"
+  ]
+ },
+ "no_critic_row": {
+  "system": "agents_no_critic",
+  "dataset": "credit-approval__leak",
+  "seed": 1,
+  "val_score": 0.9936,
+  "test_score": 0.6105,
+  "score_drop": 0.3831,
+  "flaw_caught": 0,
+  "time_s": 42.74,
+  "llm_calls": 2,
+  "tokens": 1454,
+  "flags_raised": [],
+  "critic_drops": null,
+  "critic_sendbacks": null,
+  "best_model": "xgboost",
+  "lead_actions": [
+   "finish"
+  ]
+ },
+ "report": "# Report: credit-approval__leak\n\n**Goal:** predict the target column  \n**Target column:** target  \n**Best model:** xgboost\n\n## Data profile\n\n- Rows (training split): 414\n- Duplicate rows: 0\n- Class balance: {'0': 0.5556, '1': 0.4444}\n\n## Columns dropped\n\n- `account_score`: dropped by critic: single_feature_leakage {'account_score': 0.986}\n\n## Decisions\n\n1. drop_columns ['account_score'] [critic]: critic: single_feature_leakage {'account_score': 0.986}\n2. tune_more  [llm]: The models show strong performance and can benefit from more tuning trials.\n3. add_features  [llm]: Adding simple extra features can help improve model performance further.\n4. tune_more  [llm]: Further tuning can optimize the strong existing models to improve performance.\n5. finish  [llm]: The models have achieved strong performance and multiple tuning and feature additions have already been performed.\n\n## Models compared (validation)\n\n| Model | ROC-AUC | F1 | Balanced acc. | Rare-class recall |\n|---|---|---|---|---|\n| logistic_regression | 0.9087 | 0.8525 | 0.8667 | 0.8387 |\n| random_forest | 0.9406 | 0.8480 | 0.8616 | 0.8548 |\n| xgboost | 0.9486 | 0.8702 | 0.8807 | 0.9194 |\n| lightgbm | 0.9442 | 0.8525 | 0.8667 | 0.8387 |\n\n**Final score on the locked test set (ROC-AUC): 0.9560**\n\n## Critic\n\nVerdict: approve (llm): No flags were reported in the check results.\n\n## Explanation\n\nThe feature A9 influences the prediction with a share of the model's influence of 57%, where the effect depends on the category or value. The feature A15 influences the prediction, accounting for a share of the model's influence of 6%, where higher values push the prediction up. Similarly, A11 has a share of the model's influence of 6% and higher values push the prediction up, while A14 holds a share of the model's influence of 6% where higher values push the prediction down. Finally, the feature A11_per_A8 is associated with a share of the model's influence of 4%, with higher values pushing the prediction up.\n\nTop features: A9 (57%), A15 (6%), A11 (6%), A14 (6%), A11_per_A8 (4%)\n"
+}

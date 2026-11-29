@@ -194,6 +194,32 @@ the Friedman results, every catch-rate result and the 5 vs 4 score-drop result s
   remaining runs used the paid tier with the same model, prompts and settings. Failed calls were
   never saved as results.
 
+## What failed during the project
+
+- **The critic seemed to loop forever** on the first laptop runs. It did not: every lead decision
+  retrains all four models, and one dev run took 14 minutes. Fixed by caching identical training
+  steps and using one thread per model with runs in parallel.
+- **Memory crash during the final runs.** Each worker started 28 math-library threads; Windows ran
+  out of commit memory and the process pool broke. Fixed by limiting threads to one per worker.
+- **API quota.** The free Gemini quota covers about 200 runs a day; the last part of the
+  experiments ran on the paid tier with the same model and settings.
+- **Experiment C ran as a copy of system 5** because its switch was not declared in the graph
+  state, and **4 quota failures were saved as crashes**. Both were found during the analysis,
+  fixed with tests, and rerun (NOTES.md, Phase 9).
+
+## Next steps
+
+1. **Replace the fixed leak threshold** with one that adapts to class balance (for example a
+   precision-recall based score, or a threshold relative to the best real feature). This targets
+   all 10 misses.
+2. **Send back only what can be fixed.** Duplicate and time flags cannot be fixed by dropping
+   columns; the critic should report them once instead of spending up to 3 retraining rounds.
+3. **Unknown flaws.** Test the critic on real datasets with documented problems it was not
+   designed for, to measure how far the checks generalise.
+4. **Drop or rethink the feature-engineer agent**: it adds 35% run time without a measurable gain.
+5. **More datasets and other task types** (multiclass, regression) to raise statistical power on
+   clean data.
+
 ## Reproduce
 
 ```

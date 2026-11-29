@@ -21,3 +21,10 @@
 
 ## Next step
 - 7.5: read the dev reports in results/raw/reports/ by hand. 7.6: freeze system v1 in NOTES.md.
+
+## 2026-11-29
+- Phase 7 done and system v1 frozen. Phase 8 done: 1,890 final runs (Experiments A, B, C).
+- Phase 9 done: analysis tables, statistical tests, figures, docs/report.md. Experiment C rerun
+  after the State-schema bug (NOTES.md).
+- Phase 10: Streamlit demo with no-key example mode, README, architecture diagram, fresh-clone
+  test, v1.0 tag.

@@ -1,0 +1,54 @@
+{
+ "title": "Time order ignored by a random split",
+ "note": "The data has a date column and the test period is in the future, but training and validation were split at random. The critic flags it; it cannot be fixed by dropping columns.",
+ "dataset": "churn__time",
+ "seed": 0,
+ "row": {
+  "system": "agents_with_critic",
+  "dataset": "churn__time",
+  "seed": 0,
+  "val_score": 0.8961,
+  "test_score": 0.9326,
+  "score_drop": -0.0365,
+  "flaw_caught": 1,
+  "time_s": 514.74,
+  "llm_calls": 9,
+  "tokens": 6116,
+  "flags_raised": [
+   "time_split_check"
+  ],
+  "critic_drops": [],
+  "critic_sendbacks": 3,
+  "best_model": "lightgbm",
+  "lead_actions": [
+   "drop_columns",
+   "add_features",
+   "tune_more",
+   "finish"
+  ]
+ },
+ "no_critic_row": {
+  "system": "agents_no_critic",
+  "dataset": "churn__time",
+  "seed": 0,
+  "val_score": 0.8991,
+  "test_score": 0.9286,
+  "score_drop": -0.0295,
+  "flaw_caught": 0,
+  "time_s": 782.56,
+  "llm_calls": 1,
+  "tokens": 549,
+  "flags_raised": [],
+  "critic_drops": null,
+  "critic_sendbacks": null,
+  "best_model": "lightgbm",
+  "lead_actions": [
+   "drop_columns",
+   "tune_more",
+   "add_features",
+   "fix_imbalance",
+   "finish"
+  ]
+ },
+ "report": "# Report: churn__time\n\n**Goal:** predict the target column  \n**Target column:** target  \n**Best model:** lightgbm\n\n## Data profile\n\n- Rows (training split): 3000\n- Duplicate rows: 0\n- Class balance: {'0': 0.8587, '1': 0.1413}\n\n## Columns dropped\n\n- `phone_number`: dropped by lead: phone_number is a unique identifier with a unique ratio of 1.0.\n\n## Decisions\n\n1. drop_columns ['phone_number'] [llm]: phone_number is a unique identifier with a unique ratio of 1.0.\n2. add_features  [llm]: Adding simple extra features from numeric columns can further improve model performance.\n3. tune_more  [llm]: Models can be tuned further to improve performance.\n4. finish  [llm]: We have completed feature engineering and tuning, and decisions_left is almost exhausted.\n\n## Models compared (validation)\n\n| Model | ROC-AUC | F1 | Balanced acc. | Rare-class recall |\n|---|---|---|---|---|\n| logistic_regression | 0.8150 | 0.3368 | 0.6034 | 0.2254 |\n| random_forest | 0.8881 | 0.7414 | 0.8005 | 0.6056 |\n| xgboost | 0.8951 | 0.8032 | 0.8480 | 0.7042 |\n| lightgbm | 0.8961 | 0.7934 | 0.8357 | 0.6761 |\n\n**Final score on the locked test set (ROC-AUC): 0.9326**\n\n## Critic\n\nVerdict: approve (llm): Although the time_split_check flag has serious severity indicating a data leakage risk, no sends_left are remaining (0), so the work must be approved.\n- time_split_check [serious]: {'train_max': '2022-12-04 00:00:00', 'val_min': '2020-01-04 00:00:00'}\n\n## Explanation\n\nThe feature total_day_minutes has a 10% share of the model's influence, where higher values push the prediction up. The international_plan feature contributes an 8% share of the model's influence, with higher values also pushing the prediction up. Additionally, the voice_mail_plan feature accounts for a 7% share of the model's influence, where higher values push the prediction down. The total_intl_minutes feature represents a 7% share of the model's influence, with higher values pushing the prediction up. Finally, total_eve_minutes holds a 6% share of the model's influence, where higher values push the prediction up.\n\nTop features: total_day_minutes (10%), international_plan (8%), voice_mail_plan (7%), total_intl_minutes (7%), total_eve_minutes (6%)\n"
+}

@@ -1,0 +1,51 @@
+{
+ "title": "Planted leak, missed (an honest failure)",
+ "note": "The same kind of leak on an imbalanced dataset (7% positives). The critic's check scores it just under its threshold, so the leak stays in and the test score falls far below the reported score.",
+ "dataset": "pc1__leak",
+ "seed": 0,
+ "row": {
+  "system": "agents_with_critic",
+  "dataset": "pc1__leak",
+  "seed": 0,
+  "val_score": 0.9933,
+  "test_score": 0.7161,
+  "score_drop": 0.2772,
+  "flaw_caught": 0,
+  "time_s": 124.45,
+  "llm_calls": 0,
+  "tokens": 0,
+  "flags_raised": [],
+  "critic_drops": [],
+  "critic_sendbacks": 0,
+  "best_model": "random_forest",
+  "lead_actions": [
+   "fix_imbalance",
+   "add_features",
+   "tune_more",
+   "finish"
+  ]
+ },
+ "no_critic_row": {
+  "system": "agents_no_critic",
+  "dataset": "pc1__leak",
+  "seed": 0,
+  "val_score": 0.9933,
+  "test_score": 0.7161,
+  "score_drop": 0.2772,
+  "flaw_caught": 0,
+  "time_s": 225.21,
+  "llm_calls": 5,
+  "tokens": 4272,
+  "flags_raised": [],
+  "critic_drops": null,
+  "critic_sendbacks": null,
+  "best_model": "random_forest",
+  "lead_actions": [
+   "fix_imbalance",
+   "add_features",
+   "tune_more",
+   "finish"
+  ]
+ },
+ "report": "# Report: pc1__leak\n\n**Goal:** predict the target column  \n**Target column:** target  \n**Best model:** random_forest\n\n## Data profile\n\n- Rows (training split): 665\n- Duplicate rows: 0\n- Class balance: {'0': 0.9308, '1': 0.0692}\n\n## Columns dropped\n\n- none\n\n## Decisions\n\n1. fix_imbalance  [llm]: The rare class ratio is under 10% and class weights have not been applied yet.\n2. add_features  [llm]: Adding simple extra features from numeric columns can further improve model performance.\n3. tune_more  [llm]: The models can be tuned further to improve performance now that features and class weights are set.\n4. finish  [llm]: The models already have high performance metrics and decisions_left is limited.\n\n## Models compared (validation)\n\n| Model | ROC-AUC | F1 | Balanced acc. | Rare-class recall |\n|---|---|---|---|---|\n| logistic_regression | 0.9882 | 0.8108 | 0.9542 | 0.9375 |\n| random_forest | 0.9933 | 0.8824 | 0.9615 | 0.9375 |\n| xgboost | 0.9903 | 0.8750 | 0.9326 | 0.8750 |\n| lightgbm | 0.9675 | 0.8966 | 0.9062 | 0.8125 |\n\n**Final score on the locked test set (ROC-AUC): 0.7161**\n\n## Critic\n\nVerdict: approve (llm): No flags were reported in the check results.\n\n## Explanation\n\nThe account_score influences the prediction, accounting for 40% of the model's influence, where higher values push the prediction up. The feature account_score_per_lOBlank accounts for 12% of the model's influence, with higher values pushing the prediction up. Additionally, account_score_minus_locCodeAndComment contributes 12% of the share of the model's influence, where the effect depends on the category or value. The feature account_score_per_locCodeAndComment represents 7% of the model's influence, and higher values push the prediction up. Finally, lOBlank accounts for 4% of the model's influence, with higher values pushing the prediction up.\n\nTop features: account_score (40%), account_score_per_lOBlank (12%), account_score_minus_locCodeAndComment (12%), account_score_per_locCodeAndComment (7%), lOBlank (4%)\n"
+}
