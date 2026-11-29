@@ -1,2 +1,38 @@
 [browser]
 gatherUsageStats = false
+
+[theme]
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+baseRadius = "0.6rem"
+buttonRadius = "0.5rem"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+metricValueFontSize = "1.9rem"
+
+[theme.light]
+primaryColor = "#2a78d6"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f7fb"
+textColor = "#1b2430"
+borderColor = "#dde3ea"
+linkColor = "#2a78d6"
+chartCategoricalColors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6"]
+
+[theme.dark]
+primaryColor = "#5b9cf0"
+backgroundColor = "#0f141b"
+secondaryBackgroundColor = "#171e27"
+textColor = "#e6ebf1"
+borderColor = "#2a3440"
+linkColor = "#7fb2f5"
+chartCategoricalColors = ["#5b9cf0", "#f08a5d", "#3cc98f", "#f2b632", "#ee98bb", "#3fa83f", "#8a7cf0"]
+
+[theme.light.sidebar]
+backgroundColor = "#f4f7fb"
+secondaryBackgroundColor = "#e9eef5"
+
+[theme.dark.sidebar]
+backgroundColor = "#0b0f14"
+secondaryBackgroundColor = "#171e27"
