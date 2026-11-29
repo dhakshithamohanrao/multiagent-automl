@@ -66,3 +66,9 @@ If a real bug forces a change, write it here and rerun everything (step 8.9).
 - Statistics (src/evaluation/stats_tests.py): seeds averaged inside a block (dataset, or dataset x flaw); bootstrap CI over blocks (10,000 resamples); Friedman over the reference and systems 1-5; Wilcoxon for 5 vs 4, 5 vs FLAML and 5 vs C. p-values are uncorrected; the report says which survive Bonferroni.
 - The critic's 9 flags on clean data are real: those datasets share rows between train and validation (PhishingWebsites 57%, pc1 18%, spambase 11%, pc4 8.6%). Counted as correct flags, not false alarms.
 - Answer and full results: docs/report.md. Tables: results/tables/summary_clean.csv, summary_flaws.csv, catch_rates.csv, stats_tests.csv, critic_failures.csv. Figures: results/figures/.
+
+## Phase 10: demo, README, release
+- Demo (app/streamlit_app.py): default mode shows 4 saved runs from the final experiments (app/demo/, built by experiments/make_demo_examples.py), so it needs no key and costs nothing; "Run on my CSV" runs system 5 through src/graph/upload.py (same split and graph as the benchmark) and rejects bad CSVs with plain messages (tests/test_upload.py). Live check: diabetes ran end to end in 1 min 45 s.
+- docs/architecture.png drawn from the real graph edges (experiments/draw_architecture.py).
+- Fresh-clone test (new folder, new venv, README commands only): pip install, analyze_results.py (tables and figures identical; one p-value differs in the 17th digit with scipy 1.18), 52 tests pass, demo starts and renders without a key.
+- Cleanup: removed a stray Phase 5 console log (run.log) from the repo root; no API key in any tracked file or in the git history (scanned for Gemini and Groq key patterns).

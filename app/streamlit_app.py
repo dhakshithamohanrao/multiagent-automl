@@ -57,6 +57,13 @@ def render(payload: dict):
                    f"{fmt(nc.get('val_score'))}, test {fmt(nc.get('test_score'))}, "
                    f"gap {fmt(nc.get('score_drop'))}.")
 
+    if row.get("flaw_caught") is not None:          # known only for runs with a planted flaw
+        if row["flaw_caught"]:
+            st.success("Ground truth: the planted flaw was caught or made harmless.")
+        else:
+            st.error("Ground truth: the planted flaw was NOT caught. This run is a silent "
+                     "mistake: the reported score is far above the score on unseen data.")
+
     st.subheader("Data problems found by the critic")
     flags = row.get("flags_raised") or []
     drops = [c for cols in (row.get("critic_drops") or []) for c in cols]

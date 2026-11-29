@@ -57,7 +57,8 @@ streamlit run app/streamlit_app.py
 ```
 
 Step 4 rebuilds every table, statistical test and figure in `results/` from the committed result
-files, in about 10 seconds. Step 5 opens the demo; its default mode shows real runs from the
+files, in about 10 seconds (checked on a fresh clone: identical output). For the exact library
+versions used, install `requirements.lock.txt` instead. Step 5 opens the demo; its default mode shows real runs from the
 experiments and needs no API key.
 
 ### Run the agents yourself
