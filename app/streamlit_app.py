@@ -6,7 +6,12 @@ Two modes:
 - Examples (default): real runs from the final experiments, precomputed. No API key, no cost.
 - Your CSV: runs system 5 (agents + critic) on an uploaded binary-classification CSV.
   Needs LLM_API_KEY in .env (a Gemini key) and takes a few minutes.
+
+On a host with only app/requirements.txt installed (Streamlit Community Cloud), the agent
+libraries are missing and the app shows the examples only, so a public copy never spends
+anyone's API credit. Setting DEMO_ONLY=1 forces the same.
 """
+import importlib.util
 import io
 import json
 import os
@@ -20,6 +25,9 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 DEMO_DIR = ROOT / "app" / "demo"
+
+DEMO_ONLY = (os.getenv("DEMO_ONLY") == "1"
+             or importlib.util.find_spec("langgraph") is None)
 
 st.set_page_config(page_title="Multi-agent AutoML with a critic", layout="wide")
 
@@ -124,9 +132,15 @@ st.markdown(
     "classifier; a **critic agent** checks the work for leaks, ID columns, duplicate rows, "
     "class imbalance and time-order problems before a result is accepted. In the final "
     "experiments it caught **96% of planted flaws**, against 17-27% for AutoGluon, FLAML and a "
-    "single LLM. Details: `docs/report.md`.")
+    "single LLM. Details: [docs/report.md](https://github.com/dhakshithamohanrao/multiagent-automl/blob/main/docs/report.md).")
 
-mode = st.sidebar.radio("Mode", ["Examples (no API key)", "Run on my CSV"])
+if DEMO_ONLY:
+    mode = "Examples"
+    st.sidebar.caption("Hosted demo: saved runs only. To run the agents on your own CSV, clone "
+                       "the [repository](https://github.com/dhakshithamohanrao/multiagent-automl) "
+                       "and add a Gemini key.")
+else:
+    mode = st.sidebar.radio("Mode", ["Examples (no API key)", "Run on my CSV"])
 
 if mode.startswith("Examples"):
     files = sorted(DEMO_DIR.glob("*.json"))

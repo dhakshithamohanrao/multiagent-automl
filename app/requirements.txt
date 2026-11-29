@@ -1,0 +1,4 @@
+# Used by Streamlit Community Cloud (it reads the file next to the entrypoint first).
+# Demo mode only: the saved example runs need nothing else. The full stack is ../requirements.txt.
+streamlit==1.66.1
+pandas
